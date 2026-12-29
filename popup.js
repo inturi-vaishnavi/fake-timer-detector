@@ -3,8 +3,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const statusText = status?.querySelector("span:last-child");
   const timerCount = document.getElementById("timer-count");
   const urgencyCount = document.getElementById("urgency-count");
+  const monitoredCount = document.getElementById("monitored-count");
+  const suspiciousCount = document.getElementById("suspicious-count");
   const emptyMessage = document.getElementById("empty-message");
   const detectionList = document.getElementById("detection-list");
+  const behaviorEmpty = document.getElementById("behavior-empty");
+  const behaviorList = document.getElementById("behavior-list");
 
   if (status) {
     status.setAttribute("aria-label", "Scanning this page");
@@ -13,10 +17,21 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderResults(response) {
     const timers = Array.isArray(response?.countdownTimers) ? response.countdownTimers : [];
     const urgency = Array.isArray(response?.urgencyPhrases) ? response.urgencyPhrases : [];
+    const behaviorHistory = Array.isArray(response?.behaviorHistory)
+      ? response.behaviorHistory
+      : [];
     const results = timers.concat(urgency);
 
     timerCount.textContent = String(timers.length);
     urgencyCount.textContent = String(urgency.length);
+    monitoredCount.textContent = String(
+      Number.isInteger(response?.timersMonitored) ? response.timersMonitored : 0
+    );
+    suspiciousCount.textContent = String(
+      Number.isInteger(response?.suspiciousEvents)
+        ? response.suspiciousEvents
+        : behaviorHistory.length
+    );
     detectionList.replaceChildren();
 
     if (statusText) {
@@ -28,33 +43,77 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (results.length === 0) {
       emptyMessage.hidden = false;
-      emptyMessage.textContent = "No suspicious patterns detected";
-      return;
+      emptyMessage.textContent =
+        behaviorHistory.length > 0
+          ? "No static timer or urgency patterns detected"
+          : "No suspicious patterns detected";
+    } else {
+      emptyMessage.hidden = true;
+      for (const result of results) {
+        const item = document.createElement("article");
+        item.className = "detection-item";
+
+        const label = document.createElement("strong");
+        label.textContent = "Potentially misleading pattern";
+
+        const meta = document.createElement("span");
+        meta.className = "detection-meta";
+        meta.textContent = `${result.category || "Unknown"} · <${result.tagName || "unknown"}>`;
+
+        const detected = document.createElement("span");
+        detected.className = "detection-snippet";
+        detected.textContent = `Detected: ${result.detectedText || "Unknown text"}`;
+
+        const snippet = document.createElement("span");
+        snippet.className = "detection-snippet";
+        snippet.textContent = `Context: ${result.snippet || "No surrounding text available"}`;
+
+        item.append(label, meta, detected, snippet);
+        detectionList.appendChild(item);
+      }
     }
 
-    emptyMessage.hidden = true;
-    for (const result of results) {
-      const item = document.createElement("article");
-      item.className = "detection-item";
+    behaviorList.replaceChildren();
+    if (behaviorHistory.length === 0) {
+      behaviorEmpty.hidden = false;
+      behaviorEmpty.textContent = "No suspicious behaviour events yet";
+    } else {
+      behaviorEmpty.hidden = true;
+      for (const event of behaviorHistory) {
+        const item = document.createElement("article");
+        item.className = "detection-item";
 
-      const label = document.createElement("strong");
-      label.textContent = "Potentially misleading pattern";
+        const label = document.createElement("strong");
+        label.textContent = event.type || "Suspicious timer behaviour";
 
-      const meta = document.createElement("span");
-      meta.className = "detection-meta";
-      meta.textContent = `${result.category || "Unknown"} · <${result.tagName || "unknown"}>`;
+        const values = document.createElement("span");
+        values.className = "detection-meta";
+        values.textContent =
+          `Previous: ${formatSeconds(event.previousValue)} · ` +
+          `Current: ${formatSeconds(event.currentValue)} · ${event.timerId || "Unknown timer"}`;
 
-      const detected = document.createElement("span");
-      detected.className = "detection-snippet";
-      detected.textContent = `Detected: ${result.detectedText || "Unknown text"}`;
+        const explanation = document.createElement("span");
+        explanation.className = "detection-snippet";
+        explanation.textContent =
+          event.explanation || "An unusual timer update was observed.";
 
-      const snippet = document.createElement("span");
-      snippet.className = "detection-snippet";
-      snippet.textContent = `Context: ${result.snippet || "No surrounding text available"}`;
-
-      item.append(label, meta, detected, snippet);
-      detectionList.appendChild(item);
+        item.append(label, values, explanation);
+        behaviorList.appendChild(item);
+      }
     }
+  }
+
+  function formatSeconds(value) {
+    if (!Number.isFinite(value) || value < 0) {
+      return "Unknown";
+    }
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value % 3600) / 60);
+    const seconds = value % 60;
+    if (hours > 0) {
+      return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
   }
 
   function showUnavailable() {
@@ -66,6 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     timerCount.textContent = "0";
     urgencyCount.textContent = "0";
+    monitoredCount.textContent = "0";
+    suspiciousCount.textContent = "0";
     emptyMessage.hidden = false;
     emptyMessage.textContent =
       "This page cannot be scanned. Reload the page or open an HTTP or HTTPS page.";

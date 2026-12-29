@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Timer Detector Test Page</title>
+    <style>
+      :root { font-family: Arial, sans-serif; color: #173f35; background: #f7f4eb; }
+      body { max-width: 760px; margin: 32px auto; padding: 0 20px; }
+      section { margin: 18px 0; padding: 16px; border: 1px solid #ddd8ca; border-radius: 8px; background: #fffdf7; }
+      h1 { margin-top: 0; }
+      h2 { font-size: 16px; }
+      button { margin: 4px 4px 4px 0; padding: 7px 10px; color: #173f35; background: #efeadc; border: 1px solid #ddd8ca; border-radius: 6px; cursor: pointer; }
+      .timer { display: inline-block; min-width: 80px; font-size: 20px; font-weight: 700; }
+      .phrases { color: #7a3e32; }
+      code { background: #efeadc; padding: 2px 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>Countdown Detection Test Page</h1>
+    <p>Run this page through a local HTTP server. Open the extension popup, then use the controls below.</p>
+
+    <section>
+      <h2>Normal countdown timer</h2>
+      <p>Countdown timer: <span id="normal-timer" class="timer">00:10</span></p>
+      <button type="button" id="start-normal">Start normal countdown</button>
+      <button type="button" id="step-normal">Step down</button>
+    </section>
+
+    <section>
+      <h2>Unexpected increase</h2>
+      <p>Sale countdown: <span id="increase-timer" class="timer">00:30</span></p>
+      <button type="button" id="decrease-increase">Decrease</button>
+      <button type="button" id="increase-timer-button">Unexpectedly increase</button>
+    </section>
+
+    <section>
+      <h2>Reset timer</h2>
+      <p>Offer expires in <span id="reset-timer" class="timer">01:00</span></p>
+      <button type="button" id="decrease-reset">Decrease</button>
+      <button type="button" id="reset-timer-button">Reset to 05:00</button>
+    </section>
+
+    <section>
+      <h2>Zero then restart</h2>
+      <p>Only <span id="restart-timer" class="timer">00:03</span> left</p>
+      <button type="button" id="restart-step">Step to zero</button>
+      <button type="button" id="restart-timer-button">Restart at 00:30</button>
+    </section>
+
+    <section>
+      <h2>Multiple countdown formats</h2>
+      <p>Timer 1: <span id="multiple-one" class="timer">02:45</span></p>
+      <p>Timer 2: <span id="multiple-two" class="timer">01:05:30</span></p>
+      <p>Timer 3: <span id="multiple-three">5 minutes 30 seconds</span></p>
+    </section>
+
+    <section class="phrases">
+      <h2>Urgency-related phrases</h2>
+      <p>Limited Time Offer</p>
+      <p>Hurry Up! Offer Ends Soon</p>
+      <p>Only 2 left</p>
+      <p>Sale Ends Today - Don't Miss Out - Last Chance</p>
+    </section>
+
+    <section>
+      <h2>Ordinary content that should not be a timer</h2>
+      <p>Timestamp: 2026-12-29 14:32:10</p>
+      <p>Phone number: +1 555-123-4567</p>
+      <p>Model code: 05:30 and product sequence: 1234:5678</p>
+      <p>Delivery ETA: 5 hours ago</p>
+    </section>
+
+    <section>
+      <h2>Section without suspicious patterns</h2>
+      <p>This ordinary product page contains 3 available colors and 24 customer reviews.</p>
+    </section>
+
+    <button type="button" id="add-timer">Add a new timer dynamically</button>
+
+    <script>
+      const normal = document.getElementById("normal-timer");
+      let normalSeconds = 10;
+      let normalInterval = null;
+
+      function setNormal(seconds) {
+        normalSeconds = seconds;
+        normal.textContent =
+          `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+      }
+
+      document.getElementById("start-normal").addEventListener("click", () => {
+        if (normalInterval) {
+          clearInterval(normalInterval);
+        }
+        setNormal(10);
+        normalInterval = setInterval(() => {
+          setNormal(normalSeconds > 0 ? normalSeconds - 1 : 10);
+          if (normalSeconds === 0) {
+            clearInterval(normalInterval);
+            normalInterval = null;
+          }
+        }, 1000);
+      });
+
+      document.getElementById("step-normal").addEventListener("click", () => {
+        setNormal(normalSeconds > 0 ? normalSeconds - 1 : 10);
+      });
+
+      const increase = document.getElementById("increase-timer");
+      let increaseSeconds = 30;
+      document.getElementById("decrease-increase").addEventListener("click", () => {
+        increaseSeconds = Math.max(0, increaseSeconds - 5);
+        increase.textContent = `00:${String(increaseSeconds).padStart(2, "0")}`;
+      });
+      document.getElementById("increase-timer-button").addEventListener("click", () => {
+        increaseSeconds = 90;
+        increase.textContent = "01:30";
+      });
+
+      const reset = document.getElementById("reset-timer");
+      let resetSeconds = 60;
+      document.getElementById("decrease-reset").addEventListener("click", () => {
+        resetSeconds = Math.max(0, resetSeconds - 20);
+        reset.textContent =
+          `${String(Math.floor(resetSeconds / 60)).padStart(2, "0")}:${String(resetSeconds % 60).padStart(2, "0")}`;
+      });
+      document.getElementById("reset-timer-button").addEventListener("click", () => {
+        resetSeconds = 300;
+        reset.textContent = "05:00";
+      });
+
+      const restart = document.getElementById("restart-timer");
+      let restartSeconds = 3;
+      document.getElementById("restart-step").addEventListener("click", () => {
+        restartSeconds = 0;
+        restart.textContent = "00:00";
+      });
+      document.getElementById("restart-timer-button").addEventListener("click", () => {
+        restartSeconds = 30;
+        restart.textContent = "00:30";
+      });
+
+      document.getElementById("add-timer").addEventListener("click", () => {
+        const section = document.createElement("section");
+        section.innerHTML =
+          "<h2>Dynamic timer</h2><p>Flash sale countdown: " +
+          '<span class="timer">00:45</span></p>';
+        document.body.appendChild(section);
+      });
+    </script>
+  </body>
+</html>

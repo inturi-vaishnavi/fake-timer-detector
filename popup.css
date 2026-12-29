@@ -185,3 +185,47 @@ h1 {
   text-transform: uppercase;
   letter-spacing: 0.7px;
 }
+
+.behavior-item-high {
+  border-left-color: #9a4d3f;
+}
+
+.behavior-item-medium {
+  border-left-color: #b78535;
+}
+
+.severity-label {
+  display: inline-block;
+  margin-top: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--cream-deep);
+  color: var(--forest);
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.rescan-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--forest);
+  border-radius: 7px;
+  background: var(--forest);
+  color: var(--white);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rescan-button:hover {
+  background: #225649;
+}
+
+.rescan-button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}

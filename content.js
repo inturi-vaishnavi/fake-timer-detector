@@ -5,10 +5,10 @@
   ]);
 
   const URGENCY_PATTERN =
-    /\b(?:limited\s+time\s+offer|hurry\s+up|offer\s+ends\s+soon|only\s+(?:a\s+)?few\s+left|sale\s+ends\s+today|don['’]?t\s+miss\s+out|last\s+chance)\b/i;
+    /\b(?:limited\s+time\s+offer|hurry\s+up|offer\s+ends\s+soon|only\s+(?:(?:a\s+)?few|\d+(?:\s+(?:minutes?|hours?|items?|products?))?)\s+left|sale\s+ends\s+today|don['’]?t\s+miss\s+out|last\s+chance)\b/i;
   const COLON_DURATION_PATTERN = /\b(?:\d{1,2}:){1,2}\d{2}\b/g;
   const TEXT_DURATION_PATTERN =
-    /\b(?:(\d{1,2})\s*(?:hours?|hrs?|hr)\s*)?(?:(\d{1,2})\s*(?:minutes?|mins?|min)\s*)?(?:(\d{1,2})\s*(?:seconds?|secs?|sec))?\b/i;
+    /\b(?:\d{1,2}\s*(?:hours?|hrs?|hr)\b(?:\s*(?:and\s*)?\d{1,2}\s*(?:minutes?|mins?|min)\b)?(?:\s*(?:and\s*)?\d{1,2}\s*(?:seconds?|secs?|sec)\b)?|\d{1,2}\s*(?:minutes?|mins?|min)\b(?:\s*(?:and\s*)?\d{1,2}\s*(?:seconds?|secs?|sec)\b)?|\d{1,2}\s*(?:seconds?|secs?|sec)\b)/i;
 
   const timerRecords = new Map();
   const suspiciousHistory = [];
@@ -99,6 +99,10 @@
     return true;
   }
 
+  function isLikelyTextDurationContext(text) {
+    return !/\b(?:ago|before|read|walk|drive|flight|delivery|published|updated)\b/i.test(text);
+  }
+
   function parseDuration(text) {
     const colonMatch = text.match(COLON_DURATION_PATTERN);
     if (colonMatch) {
@@ -126,9 +130,12 @@
       return null;
     }
     const fullMatch = durationMatch[0];
-    const hours = durationMatch[1] ? Number(durationMatch[1]) : 0;
-    const minutes = durationMatch[2] ? Number(durationMatch[2]) : 0;
-    const seconds = durationMatch[3] ? Number(durationMatch[3]) : 0;
+    const hoursMatch = fullMatch.match(/(\d{1,2})\s*(?:hours?|hrs?|hr)\b/i);
+    const minutesMatch = fullMatch.match(/(\d{1,2})\s*(?:minutes?|mins?|min)\b/i);
+    const secondsMatch = fullMatch.match(/(\d{1,2})\s*(?:seconds?|secs?|sec)\b/i);
+    const hours = hoursMatch ? Number(hoursMatch[1]) : 0;
+    const minutes = minutesMatch ? Number(minutesMatch[1]) : 0;
+    const seconds = secondsMatch ? Number(secondsMatch[1]) : 0;
     if (minutes > 59 || seconds > 59) {
       return null;
     }
@@ -296,7 +303,11 @@
     const combinedContext = `${text} ${surrounding}`;
 
     const duration = parseDuration(text);
-    if (duration && isLikelyClockMatch(duration.display, combinedContext)) {
+    if (
+      duration &&
+      isLikelyClockMatch(duration.display, combinedContext) &&
+      isLikelyTextDurationContext(combinedContext)
+    ) {
       registerTimer(parent, duration.display, duration.seconds);
     }
   }
@@ -385,8 +396,24 @@
       }
 
       const duration = parseDuration(text);
-      if (duration && isLikelyClockMatch(duration.display, combinedContext)) {
+      if (
+        duration &&
+        isLikelyClockMatch(duration.display, combinedContext) &&
+        isLikelyTextDurationContext(combinedContext)
+      ) {
         registerTimer(parent, duration.display, duration.seconds);
+        if (!/\d{1,2}(?:\:)\d{2}(?:\:\d{2})?/.test(text)) {
+          const key = `timer|${duration.display.toLowerCase()}|${parent.tagName.toLowerCase()}|${surrounding}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            countdownTimers.push({
+              detectedText: duration.display,
+              category: "Countdown Timer",
+              tagName: parent.tagName.toLowerCase(),
+              snippet: surrounding
+            });
+          }
+        }
       }
     }
 
@@ -429,14 +456,17 @@
       }
     }
 
-    if (!roots.size) {
-      return;
-    }
     if (observationTimer) {
       window.clearTimeout(observationTimer);
     }
     observationTimer = window.setTimeout(() => {
       observationTimer = null;
+      for (const [element, record] of timerRecords) {
+        if (!element.isConnected) {
+          timerRecords.delete(element);
+          record.flags.clear();
+        }
+      }
       for (const root of roots) {
         if (root.isConnected && !isInsideSkippedElement(root)) {
           scanTextRoot(root);

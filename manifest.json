@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Fake Timer Detector",
+  "version": "1.0.0",
+  "description": "Identifies potentially deceptive countdown timers and urgency tactics on e-commerce websites.",
+  "action": {
+    "default_title": "Fake Timer Detector",
+    "default_popup": "popup.html"
+  },
+  "permissions": [
+    "activeTab"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

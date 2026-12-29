@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Timer Detector</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup" aria-labelledby="popup-title">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <h1 id="popup-title">Fake Timer Detector</h1>
+      </header>
+
+      <p class="description">
+        Helps spot potentially misleading countdown timers and urgency tactics.
+      </p>
+
+      <div class="status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Ready to scan this page</span>
+      </div>
+
+      <section class="results" aria-labelledby="results-title">
+        <h2 id="results-title">Detection results</h2>
+        <div class="result-summary" aria-label="Detection totals">
+          <div>
+            <strong id="timer-count">0</strong>
+            <span>Countdown timers</span>
+          </div>
+          <div>
+            <strong id="urgency-count">0</strong>
+            <span>Urgency phrases</span>
+          </div>
+        </div>
+        <p id="empty-message" class="results-placeholder">Scanning this page...</p>
+        <div id="detection-list" class="detection-list"></div>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

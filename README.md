@@ -1,26 +1,30 @@
 # Fake Timer Detector
 
-A Chrome browser extension designed to identify potentially deceptive countdown timers and misleading urgency tactics on e-commerce websites.
+A Chrome browser extension that identifies potentially deceptive countdown timers and misleading urgency tactics on e-commerce websites.
 
 ## Overview
 
-E-commerce websites sometimes use countdown timers and urgency messages to pressure customers into making quick purchasing decisions. Some of these tactics may be misleading, particularly when timers repeatedly reset or display inconsistent countdown behaviour.
+E-commerce websites sometimes use countdown timers and urgency-based messages to encourage customers to make quick purchasing decisions.
 
-Fake Timer Detector aims to identify these suspicious patterns and help users make more informed purchasing decisions.
+Some websites may use misleading techniques, such as repeatedly resetting countdown timers or displaying inconsistent time limits.
 
-## Planned Features
+Fake Timer Detector monitors webpage content and identifies potentially suspicious countdown behaviour, helping users make more informed purchasing decisions.
 
-- **Countdown Timer Detection:** Identify countdown timers displayed on webpages.
-- **Urgency Phrase Detection:** Recognize phrases such as "Limited Time Offer", "Offer Ends Soon" and "Only 5 Minutes Left".
-- **Timer Behaviour Monitoring:** Monitor countdown changes and identify unexpected resets or increases.
-- **Suspicious Pattern Detection:** Flag potentially misleading countdown behaviour.
-- **Browser Popup:** Display detection results through a simple Chrome extension interface.
+## Features
+
+- **Countdown Timer Detection:** Identifies common countdown formats, including MM:SS and HH:MM:SS.
+- **Urgency Phrase Detection:** Recognizes phrases such as "Limited Time Offer", "Hurry Up" and "Last Chance".
+- **Timer Behaviour Monitoring:** Tracks countdown changes and identifies unexpected increases or resets.
+- **Dynamic Page Monitoring:** Uses MutationObserver to detect changes in webpage content.
+- **Suspicious Pattern Identification:** Highlights potentially misleading timer behaviour.
+- **Interactive Browser Popup:** Displays detection statistics and individual findings.
+- **Rescan Functionality:** Allows users to scan the current webpage again.
 
 ## Technology Stack
 
-- HTML
-- CSS
 - JavaScript
+- HTML5
+- CSS3
 - Chrome Extension API (Manifest V3)
 - MutationObserver
 
@@ -33,32 +37,58 @@ fake-timer-detector/
 ├── popup.html
 ├── popup.css
 ├── popup.js
+├── test-page.html
 └── README.md
 ```
 
 ## Installation
 
 1. Clone this repository.
-2. Open Google Chrome and navigate to `chrome://extensions`.
-3. Enable Developer Mode.
-4. Click **Load unpacked**.
-5. Select the project folder.
-6. The extension will appear in your Chrome extensions list.
+2. Open Google Chrome.
+3. Navigate to `chrome://extensions`.
+4. Enable Developer Mode.
+5. Click **Load unpacked**.
+6. Select the project directory.
+7. The extension will appear in your browser.
 
-## Project Status
+## Usage
 
-Currently under development.
+1. Open an e-commerce webpage.
+2. Click the Fake Timer Detector extension icon.
+3. Scan the current webpage.
+4. Review the detected countdown timers and urgency phrases.
+5. Check any warnings about unexpected timer behaviour.
+6. Rescan the webpage when needed.
+
+## Testing
+
+A local test page is included to demonstrate different countdown scenarios.
+
+It can be used to test:
+- Normal countdown behaviour.
+- Unexpected timer increases.
+- Countdown resets.
+- Repeated timer restarts.
+- Urgency-related phrases.
+- Pages without detectable countdowns.
+
+## Limitations
+
+- Not every countdown timer is deceptive.
+- Some websites use dynamically rendered or custom timer implementations that may not be detected.
+- Detection accuracy depends on webpage structure and timer behaviour.
+- Suspicious patterns are indicators, not definitive proof of deceptive practices.
+
+## Future Improvements
+
+- Detection of hidden charges and misleading pricing.
+- Identification of fake scarcity indicators.
+- Broader dark pattern detection.
+- Improved detection across dynamically rendered websites.
 
 ## Disclaimer
 
-The extension identifies potentially suspicious timer behaviour. A countdown timer or urgency message alone does not establish that a website is deceptive. Detection results should be treated as indicators rather than definitive proof.
-
-## Future Scope
-
-- Improve detection accuracy.
-- Identify additional dark patterns on e-commerce websites.
-- Expand detection to misleading discounts and hidden charges.
-- Develop a more comprehensive website transparency checker.
+Fake Timer Detector is an educational browser extension designed to identify potentially misleading website patterns. It does not guarantee the detection of every deceptive practice.
 
 ## Author
 
